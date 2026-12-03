@@ -2,7 +2,7 @@
 """Build Aking Lupa (akinglupa.com). Run: python3 _source/build.py
 Writes the HTML pages to the repo root. Assets live in /assets.
 The homepage illustration is drawn by _source/make_hero.py."""
-import os, datetime, html, hashlib
+import os, datetime, html, hashlib, json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://akinglupa.com"
@@ -101,7 +101,7 @@ def nav_html(current):
         sub("sub-start", "Start Here", START), sub("sub-guides", "Land Guides", GUIDES),
         top("bakit-lupa.html", "Why Land Matters"), top("checklist.html", "Checklist", "cta")))
 
-def page(fname, title, desc, body, current=None):
+def page(fname, title, desc, body, current=None, faq=None):
     url = SITE + "/" + ("" if fname == "index.html" else fname)
     full_title = title if fname == "index.html" else "%s · Aking Lupa" % title
     doc = """<!doctype html>
@@ -125,6 +125,7 @@ def page(fname, title, desc, body, current=None):
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={css_v}">
 {ga}
+{schema}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -152,7 +153,7 @@ def page(fname, title, desc, body, current=None):
 <script src="/assets/app.js?v={js_v}" defer></script>
 </body>
 </html>
-""".format(title=e(full_title), desc=e(desc), url=url, ga=analytics(), burger=BURGER, nav_desktop=nav_html(current), body=body, css_v=CSS_V, js_v=JS_V)
+""".format(title=e(full_title), desc=e(desc), url=url, ga=analytics(), burger=BURGER, nav_desktop=nav_html(current), body=body, css_v=CSS_V, js_v=JS_V, schema=schema_for(fname, title, desc, faq))
     with open(os.path.join(ROOT, fname), "w", encoding="utf-8") as f:
         f.write(doc)
     return fname
@@ -167,6 +168,84 @@ def ver(path):
         return hashlib.sha1(f.read()).hexdigest()[:8]
 CSS_V, JS_V = ver("assets/style.css"), ver("assets/app.js")
 
+PUBLISHED = "2026-12-04"
+MODIFIED = "2026-12-04"
+ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": "Aking Lupa", "url": SITE + "/",
+       "logo": SITE + "/assets/img/logo.svg",
+       "description": "A free educational guide to land ownership in the Philippines for balikbayans, former Filipinos and their families."}
+FOUNDER = {"@type": "Person", "@id": SITE + "/#founder", "name": "Ram", "description": "Balikbayan and founder of Aking Lupa"}
+
+def quick(pairs):
+    """Visible 'In short' answers. The same pairs feed the page's FAQPage structured data."""
+    rows = "".join("<dt>%s</dt><dd>%s</dd>" % (q, a) for q, a in pairs)
+    return '<section class="quick" aria-labelledby="quick-h"><h2 id="quick-h">In short</h2><dl>%s</dl></section>' % rows
+
+def strip_tags(t):
+    import re
+    return html.unescape(re.sub(r"<[^>]+>", "", t))
+
+def schema_for(fname, title, desc, faq):
+    if fname == "404.html":
+        return ""
+    url = SITE + "/" + ("" if fname == "index.html" else fname)
+    graph = []
+    if fname == "index.html":
+        graph += [ORG, FOUNDER,
+                  {"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": "Aking Lupa",
+                   "description": desc, "inLanguage": "en", "publisher": {"@id": SITE + "/#org"}}]
+    else:
+        graph.append({"@type": "Article", "@id": url + "#article", "headline": title, "description": desc,
+                      "url": url, "inLanguage": "en", "datePublished": PUBLISHED, "dateModified": MODIFIED,
+                      "author": {"@id": SITE + "/#founder"}, "publisher": {"@id": SITE + "/#org"},
+                      "isPartOf": {"@id": SITE + "/#website"}, "mainEntityOfPage": url})
+        graph.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": title, "item": url}]})
+        graph += [ORG, FOUNDER]
+    if faq:
+        graph.append({"@type": "FAQPage", "@id": url + "#faq", "mainEntity": [
+            {"@type": "Question", "name": strip_tags(q), "acceptedAnswer": {"@type": "Answer", "text": strip_tags(a)}} for q, a in faq]})
+    data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
+    return '<script type="application/ld+json">%s</script>' % data
+
+QA_WHO = [
+ ("Can a former natural-born Filipino buy land in the Philippines?", "Yes, within limits: up to 1,000 m² of urban land or 1 hectare of rural land for a residence (BP 185), or up to 5,000 m² urban or 3 hectares rural for business or other purposes (RA 8179)."),
+ ("Can dual citizens own land without those limits?", "Yes. A natural-born Filipino who reacquires citizenship under RA 9225 is a Philippine citizen again, so the BP 185 and RA 8179 area limits no longer apply. Other land rules still do."),
+ ("Can a foreigner own land in the Philippines?", "No, except by hereditary succession. Options to discuss with a lawyer include a condominium unit (within the 40% foreign-ownership cap) or a lease."),
+ ("If land is titled to my Filipino spouse, do I own it as the foreign spouse?", "No. It belongs to the Filipino spouse, and the Supreme Court has refused foreign spouses' claims to be reimbursed for such land (Muller v. Muller, 2006)."),
+]
+QA_TYPES = [
+ ("Is a tax declaration the same as a land title?", "No. A tax declaration is the Assessor's record for collecting real property tax. It is not a title and doesn't by itself prove ownership."),
+ ("What public land can be privately owned?", "Only land classified alienable and disposable (A&D). Forest land, timberland, mangroves and protected areas can't be privately owned."),
+ ("How close to the water can I build?", "Under the Water Code, a strip along seas, rivers and lakes is reserved for public use: 3 meters in urban areas, 20 meters in agricultural areas and 40 meters in forest areas."),
+]
+QA_WAYS = [
+ ("What are the main ways to acquire land in the Philippines?", "Inheritance, buying private land, and (for qualified long-time occupants) a free patent on public land."),
+ ("Is inheriting land automatic?", "No. The estate has to be settled, the 6% estate tax paid and every heir accounted for before the title can be transferred."),
+ ("Who qualifies for an agricultural free patent?", "A natural-born Filipino owning no more than 12 hectares who has continuously occupied and cultivated alienable and disposable public land for at least 20 years. The patent can cover up to 12 hectares (RA 11573)."),
+]
+QA_BUY = [
+ ("What is the first step when buying land in the Philippines?", "Ask for the documents before talking price, then get a certified true copy of the title from the Registry of Deeds yourself and compare it with the seller's copy."),
+ ("Who should help me buy land?", "A local lawyer, a licensed geodetic engineer and a notary public. Visit the barangay as well."),
+ ("When is the land legally mine?", "When the Registry of Deeds issues a new Transfer Certificate of Title (TCT) in your name, after the taxes are paid and the BIR issues the CAR."),
+]
+QA_CHECK = [
+ ("Does completing the checklist mean the land is legally cleared?", "No. It records which documents you have and which you compared with the issuing office. Have a lawyer review them before you sign or pay."),
+ ("Where is my checklist progress saved?", "Only in your own browser on that device. Nothing is sent anywhere."),
+]
+QA_TAX = [
+ ("What taxes are due when land is sold in the Philippines?", "Capital gains tax (6%) and documentary stamp tax (1.5%) to the BIR, local transfer tax (up to 0.5% in provinces, up to 0.75% in Metro Manila) and registration fees. Rates apply to the highest of the selling price, zonal value and tax declaration value."),
+ ("What tax applies when land is inherited?", "Estate tax of 6% of the net estate for deaths from 1 January 2018, generally filed within one year of death."),
+ ("What is amilyar?", "The annual real property tax, paid to the city or municipal treasurer based on the assessed value in the tax declaration."),
+]
+QA_FLAGS = [
+ ("Should I walk away if the land only has a tax declaration?", "Not automatically, but it needs much more checking: ask why there is no title and confirm the land is alienable and disposable with the CENRO."),
+ ("Can one sibling sell the family lot?", "Not alone. If the owner has died, the estate must be settled and every heir must sign or authorize the sale."),
+]
+QA_CARE = [
+ ("Can someone take my titled land by living on it for years?", "No. Title to registered land can't be acquired by prescription or adverse possession (PD 1529, Section 47). Removing an occupant can still take time, so put caretaker arrangements in writing."),
+ ("What should I do every year?", "Pay the amilyar, keep the receipts, keep the tax declaration in your name and check your boundary markers."),
+]
 PAGES = []
 
 # ===================== HOME =====================
@@ -245,11 +324,11 @@ PAGES.append(page("who-can-own-land.html", "Citizenship and land ownership in th
 "Who can own land in the Philippines: the limits for former natural-born Filipinos (BP 185, RA 8179), dual citizenship under RA 9225, Filipino citizens, and options for foreign nationals.",
 '<div class="wrap narrow">' + head("Citizenship and ownership",
 "Owning private land in the Philippines is generally reserved to Filipino citizens and to corporations at least 60% Filipino-owned. Former natural-born Filipinos have a limited exception. Dual citizens are Filipino citizens.") +
-cite("const") + """
+cite("const") + quick(QA_WHO) + """
 <nav class="btn-row no-print" aria-label="On this page" style="margin:var(--s2) 0"><a class="btn small ghost" href="#former">Former Filipinos</a><a class="btn small ghost" href="#dual">Dual citizenship</a><a class="btn small ghost" href="#filipino">Filipino citizens</a><a class="btn small ghost" href="#foreign">Foreign nationals</a></nav>
 
 <section id="former">
-<h2>If you were born Filipino and are now a foreign citizen</h2>
+<h2>Can a former Filipino buy land in the Philippines?</h2>
 <p>A natural-born Filipino who lost Philippine citizenship can still acquire private land, but only within set areas. Which limit applies depends on what the land is for.</p>
 <div class="table-box"><table>
 <thead><tr><th>Purpose</th><th>Urban land</th><th>Rural land</th><th>Law</th></tr></thead>
@@ -268,7 +347,7 @@ cite("const") + """
 </section>
 
 <section id="dual">
-<h2>What reacquiring Philippine citizenship may change</h2>
+<h2>Does dual citizenship remove the limits?</h2>
 <p>Under Republic Act 9225, a natural-born Filipino who became a citizen of another country can reacquire Philippine citizenship by taking an oath of allegiance, without being required to renounce the other citizenship. As a Philippine citizen again, the BP 185 and RA 8179 area limits no longer apply to you. Other rules (such as land reform and public-land rules) still do.</p>
 """ + cite("ra9225", "cfo") + """
 <ol class="steps">
@@ -283,21 +362,21 @@ cite("const") + """
 </section>
 
 <section id="filipino">
-<h2>If you're a Filipino or dual citizen</h2>
+<h2>What should Filipino and dual citizens check?</h2>
 <p>You can own private land without the BP 185 or RA 8179 limits. The age of majority, when you can sign contracts on your own, is <strong>18</strong>.</p>
 """ + cite("const", "ra6809") + """
 <p>Citizenship is only the first question. What matters next is the land itself and the papers: is it titled, is the seller really the owner, are there heirs, mortgages or occupants? Start with <a href="/types-of-land.html">Types of land</a> and <a href="/buying-safely.html">Buying safely</a>.</p>
 </section>
 
 <section id="foreign">
-<h2>If you're a foreign national with family in the Philippines</h2>
+<h2>Can a foreigner own land in the Philippines?</h2>
 <p>A foreign national can't acquire private land in the Philippines, except by hereditary succession. These are options people commonly discuss with a lawyer:</p>
 """ + cite("const") + """
 <div class="grid">
 <div class="card"><h3>A condominium unit</h3><p>Foreign ownership is allowed as long as foreign owners together hold no more than 40% of the condominium project.</p>""" + cite("ra4726").replace('class="cite"', 'class="cite" style="margin:0"') + """</div>
 <div class="card"><h3>A lease</h3><p>Leases of private land to foreigners who aren't registered investors fall under Presidential Decree 471 (commonly 25 years, renewable for 25). Registered foreign investors can lease longer, up to 99 years under RA 12252 (2025), subject to its conditions.</p>""" + cite("ra7652", "ra12252").replace('class="cite"', 'class="cite" style="margin:0"') + """</div>
 </div>
-<h3>Land titled in a Filipino spouse's name</h3>
+<h3>Does land in a Filipino spouse's name belong to the foreign spouse?</h3>
 <p>Land bought during the marriage and titled to the Filipino spouse belongs to the Filipino spouse. The foreign spouse does not gain ownership. In <em>Muller v. Muller</em> (2006), the Supreme Court refused a foreign husband's claim to be reimbursed for land he had paid for in his Filipino wife's name. Get independent legal advice before putting money into land you can't own.</p>
 """ + cite("muller", "const") + """
 <div class="warn"><span class="label">Don't use a "dummy"</span><p>Putting land in a Filipino's or a company's name while a foreigner secretly owns or controls it violates the Anti-Dummy Law. The arrangement can be void, and the people involved can face criminal charges.</p>""" + cite("ca108") + """</div>
@@ -309,13 +388,13 @@ cite("const") + """
 ["Is this land urban or rural under BP 185?", "Which documents will the Registry of Deeds need from me as a former Filipino or dual citizen?", "For foreign spouses: what are the risks of each option for my family?"],
 'Once you know which rules apply, read <a href="/types-of-land.html">Types of land</a> and then <a href="/buying-safely.html">Buying safely</a>.') +
 sources("const", "bp185", "ra8179", "chicago", "ra9225", "cfo", "dcemb", "abuja", "ra6809", "ra4726", "ra7652", "ra12252", "muller", "ca108") + "</div>",
-current="who-can-own-land.html"))
+current="who-can-own-land.html", faq=QA_WHO))
 
 # ===================== TYPES OF LAND =====================
 PAGES.append(page("types-of-land.html", "Types of land and papers in the Philippines",
 "Titles (OCT, TCT) versus tax declarations, alienable and disposable public land, land reform awards (CLOA, EP), ancestral domains and waterfront easements, explained.",
 '<div class="wrap narrow">' + head("Types of land",
-"In the Philippines, what you're buying is as much a set of papers as it is soil. The papers tell you how secure ownership will be.") +
+"In the Philippines, what you're buying is as much a set of papers as it is soil. The papers tell you how secure ownership will be.") + quick(QA_TYPES) +
 fig("farm.svg", "Rice fields with coconut trees and a carabao") + """
 <h2>Titled land</h2>
 <p>A <strong>title</strong> is registered with the Registry of Deeds under the Torrens system. An <strong>Original Certificate of Title (OCT)</strong> is the first title ever issued for a piece of land; a <strong>Transfer Certificate of Title (TCT)</strong> is issued each time titled land changes hands.</p>
@@ -323,11 +402,11 @@ fig("farm.svg", "Rice fields with coconut trees and a carabao") + """
 """ + cite("pd1529") + """
 <p>A title is still only as good as the facts behind it. A forged deed, an unsettled estate or an unregistered claim can still cause problems, which is why you check the certified true copy and the people involved, not just the paper you're shown.</p>
 
-<h2>Tax declaration land</h2>
+<h2>Is a tax declaration the same as a title?</h2>
 <p>A <strong>tax declaration</strong> ("tax dec") is issued by the city or provincial Assessor so the local government can collect real property tax (amilyar). It shows that someone has declared the land and, often, paid tax on it. <strong>A tax declaration is not a title</strong> and does not by itself prove ownership.</p>
 <p>A lot of rural land is held this way. Long, continuous possession and tax payments can support an application for a title later, if the land is alienable and disposable. But there is no central register for tax declarations, and conflicting claims over the same area do happen, so it needs far more checking.</p>
 
-<h2>Public land: alienable and disposable, or not</h2>
+<h2>Which public land can be privately owned?</h2>
 <p>Land that has never been titled belongs to the State until it is granted. Only land classified <strong>alienable and disposable (A&amp;D)</strong> can become private property. Forest land, timberland, mangroves and protected areas can't be privately owned, however long someone has occupied them.</p>
 <p>To check, ask the <strong>CENRO</strong> (Community Environment and Natural Resources Office, part of the DENR) for a certification of land classification for the exact lot.</p>
 """ + cite("const", "lmb") + """
@@ -340,7 +419,7 @@ fig("farm.svg", "Rice fields with coconut trees and a carabao") + """
 <p>Under the Indigenous Peoples' Rights Act, ancestral domains belong to the indigenous community and are generally not for sale to outsiders. If the area might be covered, ask the National Commission on Indigenous Peoples (NCIP).</p>
 """ + cite("ra8371") + """
 
-<h2>Beachfront, riverside and lakeside land</h2>
+<h2>How close to the shore or a river can I build?</h2>
 """ + fig("beach.svg", "A small house on a beachfront lot with a marker flag on the sand") + """
 <p>Along the banks of rivers and streams and the shores of seas and lakes, a strip of land is subject to an easement of public use under the Water Code. Building or fencing inside it isn't allowed.</p>
 <div class="table-box"><table>
@@ -356,13 +435,13 @@ fig("farm.svg", "Rice fields with coconut trees and a carabao") + """
 ["Is this lot titled? If not, why not?", "Is it alienable and disposable? Can I get a certification?", "Is it covered by agrarian reform or an ancestral domain claim?", "For waterfront land: how is this area classified, and where does the easement start?"],
 'Use the <a href="/checklist.html">checklist</a> to track the papers, then follow <a href="/buying-safely.html">Buying safely</a>.') +
 sources("pd1529", "lra", "const", "lmb", "ra6657", "dar", "ra8371", "pd1067") + "</div>",
-current="types-of-land.html"))
+current="types-of-land.html", faq=QA_TYPES))
 
 # ===================== WAYS TO GET LAND =====================
 PAGES.append(page("ways-to-get-land.html", "Ways to acquire land in the Philippines",
 "Inheriting family land, buying private land, or applying for a free patent on public land: what each involves, the papers, and the taxes.",
 '<div class="wrap narrow">' + head("Ways to acquire land",
-"Most families acquire land through inheritance, a purchase, or (for long-time occupants) a free patent on public land. Each has its own papers, taxes and pitfalls.") + """
+"Most families acquire land through inheritance, a purchase, or (for long-time occupants) a free patent on public land. Each has its own papers, taxes and pitfalls.") + quick(QA_WAYS) + """
 <nav class="btn-row no-print" aria-label="On this page" style="margin:var(--s2) 0"><a class="btn small ghost" href="#inherit">Inheritance</a><a class="btn small ghost" href="#buy">Buying</a><a class="btn small ghost" href="#patent">Free patent</a></nav>
 
 <section id="inherit">
@@ -396,7 +475,7 @@ PAGES.append(page("ways-to-get-land.html", "Ways to acquire land in the Philippi
 </section>
 
 <section id="patent">
-<h2>3. Free patent on public land</h2>
+<h2>3. Who can get a free patent on public land?</h2>
 <p>The State still grants public land through <strong>free patents</strong>, but this is not "free land for anyone." Under RA 11573 (2021), an <strong>agricultural free patent</strong> is for a <strong>natural-born Filipino</strong> who doesn't own more than 12 hectares and who, personally or through predecessors, has <strong>continuously occupied and cultivated</strong> alienable and disposable agricultural public land for <strong>at least 20 years</strong> before applying. The patent can cover up to 12 hectares.</p>
 """ + cite("ra11573") + """
 <p>Residential free patents have their own rules, including at least 10 years of occupation and smaller area limits.</p>
@@ -412,13 +491,13 @@ PAGES.append(page("ways-to-get-land.html", "Ways to acquire land in the Philippi
 ["Who are all the legal heirs, and do they agree?", "What's the deadline and amount for the estate tax in our case?", "Is this land A&D, and is there a pending application or claim on it?"],
 'Choose your path, then use the <a href="/checklist.html">checklist</a> and <a href="/taxes-and-fees.html">Taxes and fees</a>.') +
 sources("rule74", "ra10963", "bir", "ra11573", "bataan", "pna", "lmb") + "</div>",
-current="ways-to-get-land.html"))
+current="ways-to-get-land.html", faq=QA_WAYS))
 
 # ===================== BUYING SAFELY =====================
 PAGES.append(page("buying-safely.html", "Buying land safely in the Philippines, step by step",
 "How to buy private land in the Philippines carefully: documents to request, checking the title at the Registry of Deeds, the barangay visit, the deed of sale, taxes, the CAR and the new title.",
 '<div class="wrap narrow">' + head("Buying safely, step by step",
-"Look at the papers before you look at the view. Here is a sensible order, from the first visit to a title in your name.") +
+"Look at the papers before you look at the view. Here is a sensible order, from the first visit to a title in your name.") + quick(QA_BUY) +
 fig("papers.svg", "A land title with a seal next to a survey map with corner markers") + """
 <ol class="steps">
 <li><strong>Ask for the papers first</strong><p>Before discussing price, ask for a copy of the <strong>title</strong> (or tax declaration), the <strong>latest tax declaration</strong>, a <strong>real property tax clearance</strong> or this year's receipt, and the owner's <strong>valid IDs</strong>. The names must match the title.</p></li>
@@ -450,7 +529,7 @@ fig("papers.svg", "A land title with a seal next to a survey map with corner mar
 'Track your documents on the <a href="/checklist.html">checklist</a>. After registration, see <a href="/caring-for-your-land.html">Caring for your land</a>.') +
 '<p class="no-print"><a class="btn" href="/checklist.html">Open the checklist</a></p>' +
 sources("pd1529", "lra", "bir", "ra7160", "lmb") + "</div>",
-current="buying-safely.html"))
+current="buying-safely.html", faq=QA_BUY))
 
 # ===================== CHECKLIST =====================
 # Item ids c1..c13 are kept from v1 so saved ticks carry over. "v" ids are new (verification step).
@@ -489,7 +568,7 @@ for part, rows in CHECK:
 PAGES.append(page("checklist.html", "Before-you-buy checklist: 13 land documents",
 "A printable checklist of 13 documents to collect and check before buying land in the Philippines. Progress is saved in your own browser.",
 '<div class="wrap narrow">' + head("Before-you-buy checklist",
-"Thirteen documents to collect and check. If one is missing or doesn't match, stop and find out why before you pay.") + """
+"Thirteen documents to collect and check. If one is missing or doesn't match, stop and find out why before you pay.") + quick(QA_CHECK) + """
 <p class="print-only">Aking Lupa · akinglupa.com/checklist.html · Printed checklist</p>
 <div class="warn"><span class="label">Collecting is not the same as clearing</span><p>Ticking a box only records that you have a paper, or that you compared it with the office that issued it. It does not mean the title or the sale has been legally cleared. Have a lawyer review the documents before you sign or pay.</p></div>
 <div class="progress-box no-print" aria-live="polite">
@@ -509,14 +588,14 @@ PAGES.append(page("checklist.html", "Before-you-buy checklist: 13 land documents
 ["Which of these documents are missing, and why?", "Does every document name the same owner, lot and area?"],
 'When all 13 are in hand and checked, follow the transfer steps in <a href="/buying-safely.html">Buying safely</a>.') +
 sources("pd1529", "lra", "lmb", "bir", "ra7160") + "</div>",
-current="checklist.html"))
+current="checklist.html", faq=QA_CHECK))
 
 # ===================== TAXES =====================
 PAGES.append(page("taxes-and-fees.html", "Taxes and fees on land in the Philippines",
 "Capital gains tax, documentary stamp tax, local transfer tax, registration fees, estate tax, donor's tax and annual real property tax (amilyar) explained.",
 '<div class="wrap narrow">' + head("Taxes and fees",
-"What's due when land is sold or inherited, who usually pays, and why deadlines matter.") + """
-<h2>When land is sold</h2>
+"What's due when land is sold or inherited, who usually pays, and why deadlines matter.") + quick(QA_TAX) + """
+<h2>What taxes are due when land is sold?</h2>
 <p>The BIR taxes below are computed on the <strong>highest</strong> of: the price in the deed, the BIR zonal value, and the fair market value in the tax declaration.</p>
 <div class="table-box"><table>
 <thead><tr><th>Tax or fee</th><th>Rate</th><th>Paid to</th><th>Customarily paid by</th></tr></thead>
@@ -539,11 +618,11 @@ PAGES.append(page("taxes-and-fees.html", "Taxes and fees on land in the Philippi
 </ul>
 <p>Add registration fees and professional fees (lawyer, notary, geodetic engineer).</p>
 
-<h2>When land is inherited or given</h2>
+<h2>What taxes apply when land is inherited or given?</h2>
 <p><strong>Estate tax</strong> is 6% of the net estate for deaths from 1 January 2018, with the return generally due within one year of death. <strong>Donor's tax</strong> on gifts is also 6% (of gifts above the yearly exemption). Transfer tax and registration fees still apply when the title moves.</p>
 """ + cite("ra10963", "bir") + """
 
-<h2>Every year: real property tax (amilyar)</h2>
+<h2>What is amilyar, and when is it paid?</h2>
 <p>Paid to the city or municipal treasurer, based on the assessed value in the tax declaration, at a rate set by the local government within limits in the Local Government Code. Many local governments give a discount for early payment. Unpaid amilyar accumulates interest, and the local government can eventually sell delinquent property at public auction.</p>
 """ + cite("ra7160") + next_steps(
 "Taxes are part of the cost of land. Late payment delays the title and adds penalties.",
@@ -552,7 +631,7 @@ PAGES.append(page("taxes-and-fees.html", "Taxes and fees on land in the Philippi
 ["What's the zonal value for this lot?", "What are the exact deadlines and documents for capital gains and documentary stamp tax?", "What is this province's or city's transfer tax rate?"],
 'After the CAR is issued, register the transfer: see <a href="/buying-safely.html">Buying safely</a>, step 8.') +
 sources("ra10963", "bir", "ra7160", "lra") + "</div>",
-current="taxes-and-fees.html"))
+current="taxes-and-fees.html", faq=QA_TAX))
 
 # ===================== RED FLAGS =====================
 FLAGS = [
@@ -572,7 +651,7 @@ FLAGS = [
 PAGES.append(page("red-flags.html", "Red flags when buying land in the Philippines",
 "Warning signs when buying land in the Philippines: tax declaration only, photocopied titles, missing heirs, occupants, land reform awards, dummies and fixers.",
 '<div class="wrap narrow">' + head("Red flags",
-"None of these automatically means \"don't buy.\" Each one means: stop and check before you pay.") +
+"None of these automatically means \"don't buy.\" Each one means: stop and check before you pay.") + quick(QA_FLAGS) +
 "".join('<div class="warn"><p><strong>%s</strong><br>%s</p>%s</div>' % (t, d, cite(k) if k else "") for t, d, k in FLAGS) +
 next_steps(
 "A red flag is a reason to slow down and verify, usually with a professional.",
@@ -581,13 +660,13 @@ next_steps(
 ["What exactly is missing or doesn't match?", "Can it be fixed before the sale, and who pays to fix it?"],
 'Use the <a href="/checklist.html">checklist</a>, then follow <a href="/buying-safely.html">Buying safely</a>.') +
 sources("pd1529", "lra", "rule74", "pd1067", "ra6657", "ca108", "ra7160") + "</div>",
-current="red-flags.html"))
+current="red-flags.html", faq=QA_FLAGS))
 
 # ===================== CARING =====================
 PAGES.append(page("caring-for-your-land.html", "Caring for your land in the Philippines",
 "Keeping land secure once it's yours: paying amilyar, keeping the tax declaration current, marking boundaries, written caretaker arrangements, and planning how land passes on.",
 '<div class="wrap narrow">' + head("Caring for your land",
-"Pangangalaga. Getting the title is a beginning. These habits help keep land secure and in the family.") +
+"Pangangalaga. Getting the title is a beginning. These habits help keep land secure and in the family.") + quick(QA_CARE) +
 fig("compound.svg", "A family compound with three houses around a shared yard and a fence") + """
 <h2>Keep the papers and taxes current</h2>
 <ul>
@@ -615,7 +694,7 @@ fig("compound.svg", "A family compound with three houses around a shared yard an
 ["Is my tax declaration in my name and up to date?", "Are all corner markers in place?", "What's the best way for our family to plan for passing on this land?"],
 'Share the <a href="/templates.html">message templates</a> with family when you start these conversations.') +
 sources("ra7160", "pd1529", "ra6657", "dar", "ra10963") + "</div>",
-current="caring-for-your-land.html"))
+current="caring-for-your-land.html", faq=QA_CARE))
 
 # ===================== TEMPLATES =====================
 TPL = [

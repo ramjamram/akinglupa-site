@@ -239,3 +239,11 @@ dl.gloss dd{margin:2px 0 0;color:var(--soil-2)}
 a,button,label{-webkit-tap-highlight-color:transparent}
 .hero h1{font-size:clamp(32px,4.6vw,48px)}
 @media (max-width:899px){.menu > li > a{font-weight:600}}
+/* "In short" quick answers */
+.quick{background:var(--green-bg);border:1px solid var(--green-line);border-radius:var(--r);padding:var(--s4) var(--s5);margin:var(--s4) 0 var(--s5)}
+.quick h2{margin:0 0 var(--s2);font-size:20px}
+.quick dl{margin:0}
+.quick dt{font-weight:700;margin-top:var(--s3)}
+.quick dt:first-child{margin-top:0}
+.quick dd{margin:2px 0 0;color:var(--soil-2)}
+@media print{.quick{border:1px solid #999;background:#fff}}

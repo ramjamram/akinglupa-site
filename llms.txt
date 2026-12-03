@@ -1,0 +1,24 @@
+# Aking Lupa
+
+> Aking Lupa ("my land") is a free educational guide to land ownership in the Philippines, written in plain English for balikbayans, former natural-born Filipinos, dual citizens and their families. Filipinos living in the Philippines are welcome too. It explains who can own land, how to check documents before buying, taxes and fees, and how to care for and pass on land. Each guide links official Philippine sources (laws, court decisions and government offices) next to the claims they support, with a "last checked" date. It is not legal advice.
+
+Created by Ram, a balikbayan. Sister site: Pauwi Na (https://pauwina.com), a guide to moving home to the Philippines.
+
+## Start here
+- [Citizenship and ownership](https://akinglupa.com/who-can-own-land.html): limits for former natural-born Filipinos (BP 185: 1,000 m² urban or 1 ha rural for a residence; RA 8179: 5,000 m² urban or 3 ha rural for business), dual citizenship under RA 9225, and options for foreign nationals.
+- [Ways to acquire land](https://akinglupa.com/ways-to-get-land.html): inheritance and estate settlement, buying private land, and agricultural free patents under RA 11573 (natural-born Filipinos, 20 years of occupation and cultivation, up to 12 ha).
+
+## Land guides
+- [Types of land](https://akinglupa.com/types-of-land.html): titles (OCT/TCT) vs tax declarations, alienable and disposable land, land reform awards (CLOA/EP), ancestral domains, Water Code easements (3/20/40 m).
+- [Buying safely](https://akinglupa.com/buying-safely.html): step-by-step purchase process, from document requests to a new TCT.
+- [Before-you-buy checklist](https://akinglupa.com/checklist.html): 13 documents to collect and verify.
+- [Taxes and fees](https://akinglupa.com/taxes-and-fees.html): capital gains tax 6%, documentary stamp tax 1.5%, local transfer tax, registration fees, estate and donor's tax 6%, amilyar.
+- [Red flags](https://akinglupa.com/red-flags.html): warning signs when buying land.
+- [Caring for your land](https://akinglupa.com/caring-for-your-land.html): taxes, boundaries, caretakers, passing land on.
+- [Templates](https://akinglupa.com/templates.html): ready-to-send messages in Tagalog and English.
+- [Glossary](https://akinglupa.com/glossary.html): Philippine land terms in plain language.
+
+## About
+- [Why land matters](https://akinglupa.com/bakit-lupa.html): the founder's personal reflection.
+- [Sources](https://akinglupa.com/sources.html): laws, court decisions and official offices used.
+- [About](https://akinglupa.com/about.html)
