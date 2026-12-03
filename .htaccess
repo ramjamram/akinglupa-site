@@ -1,0 +1,10 @@
+# Force HTTPS and the canonical host akinglupa.com
+# (sends akinglupa.org, www.akinglupa.org and www.akinglupa.com here with a 301)
+RewriteEngine On
+RewriteCond %{HTTP_HOST} !^akinglupa\.com$ [NC,OR]
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://akinglupa.com/$1 [R=301,L]
+
+# Hide the source folder and repo files
+RedirectMatch 404 ^/(_source|\.git)(/|$)
+Options -Indexes
