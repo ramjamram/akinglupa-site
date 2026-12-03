@@ -2,7 +2,7 @@
 """Build Aking Lupa (akinglupa.com). Run: python3 _source/build.py
 Writes the HTML pages to the repo root. Assets live in /assets.
 The homepage illustration is drawn by _source/make_hero.py."""
-import os, datetime, html
+import os, datetime, html, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://akinglupa.com"
@@ -123,7 +123,7 @@ def page(fname, title, desc, body, current=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v={css_v}">
 {ga}
 </head>
 <body>
@@ -149,10 +149,10 @@ def page(fname, title, desc, body, current=None):
     </nav>
   </div>
 </footer>
-<script src="/assets/app.js" defer></script>
+<script src="/assets/app.js?v={js_v}" defer></script>
 </body>
 </html>
-""".format(title=e(full_title), desc=e(desc), url=url, ga=analytics(), burger=BURGER, nav_desktop=nav_html(current), body=body)
+""".format(title=e(full_title), desc=e(desc), url=url, ga=analytics(), burger=BURGER, nav_desktop=nav_html(current), body=body, css_v=CSS_V, js_v=JS_V)
     with open(os.path.join(ROOT, fname), "w", encoding="utf-8") as f:
         f.write(doc)
     return fname
@@ -160,6 +160,12 @@ def page(fname, title, desc, body, current=None):
 def head(title, lead, crumb=True):
     c = '<p class="crumbs"><a href="/">Home</a> › %s</p>' % title if crumb else ""
     return '<div class="page-head">%s<h1>%s</h1><p class="lead">%s</p></div>' % (c, title, lead)
+
+def ver(path):
+    """Short content hash so browsers and the CDN fetch a fresh copy after every change."""
+    with open(os.path.join(ROOT, path), "rb") as f:
+        return hashlib.sha1(f.read()).hexdigest()[:8]
+CSS_V, JS_V = ver("assets/style.css"), ver("assets/app.js")
 
 PAGES = []
 
