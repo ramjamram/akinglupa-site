@@ -8,3 +8,5 @@ RewriteRule ^(.*)$ https://akinglupa.com/$1 [R=301,L]
 # Hide the source folder and repo files
 RedirectMatch 404 ^/(_source|\.git)(/|$)
 Options -Indexes
+
+ErrorDocument 404 /404.html
