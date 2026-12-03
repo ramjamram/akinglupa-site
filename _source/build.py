@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://akinglupa.com"
 CHECKED = "4 December 2026"
 # Google tag: paste the ID here (G-XXXXXXX or GTM-XXXXXXX). Empty = no analytics.
-GA_ID = ""
+GA_ID = "GTM-KHHHXND5"
 
 # ---------- navigation ----------
 START = [("who-can-own-land.html", "Citizenship and ownership"), ("ways-to-get-land.html", "Ways to acquire land")]
@@ -82,16 +82,11 @@ def case(label, body, fine):
     return '<div class="case"><span class="label">%s</span>%s<p class="fine">%s</p></div>' % (label, body, fine)
 
 def analytics():
+    """Google tag exactly as provided by Google Analytics for this site."""
     if not GA_ID:
         return ""
-    if GA_ID.startswith("GTM-"):
-        return ("<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});"
-                "var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;"
-                "j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})"
-                "(window,document,'script','dataLayer','%s');</script>" % GA_ID)
-    return ('<script async src="https://www.googletagmanager.com/gtag/js?id=%s"></script>'
-            "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
-            "gtag('js',new Date());gtag('config','%s');</script>" % (GA_ID, GA_ID))
+    return ('<script async src="https://www.googletagmanager.com/gtm.js?id=%s"></script>\n'
+            '<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag(\'js\', new Date());\n</script>' % GA_ID)
 
 def nav_html(current):
     def sub(id_, label, items):
@@ -768,7 +763,7 @@ PAGES.append(page("privacy.html", "Privacy",
 "What Aking Lupa collects (very little) and how.",
 '<div class="wrap narrow">' + head("Privacy", "Short version: we don't ask for your personal information.") + """
 <h2>Analytics</h2>
-<p>We plan to use Google Analytics to count visits and see which pages help people. When it's active, it uses cookies and collects information such as approximate location, device type and pages visited. It does not give us your name. You can block it with your browser's privacy settings or a content blocker.</p>
+<p>We use Google Analytics to count visits and see which pages help people. It uses cookies and collects information such as approximate location, device type and pages visited. It does not give us your name. You can block it with your browser's privacy settings or a content blocker.</p>
 <h2>The checklist</h2>
 <p>Ticks on the <a href="/checklist.html">checklist</a> are saved only in your own browser (local storage) on that device. They aren't sent to us. "Clear my ticks" deletes them, and so does clearing your browser data.</p>
 <h2>Message templates</h2>
