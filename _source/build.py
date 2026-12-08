@@ -11,7 +11,7 @@ CHECKED = "4 December 2026"
 GA_ID = "GTM-KHHHXND5"
 
 # ---------- navigation ----------
-START = [("who-can-own-land.html", "Citizenship and ownership"), ("ways-to-get-land.html", "Ways to acquire land")]
+START = [("who-can-own-land.html", "Citizenship and ownership"), ("ways-to-get-land.html", "Ways to acquire land"), ("youth.html", "For the youth")]
 GUIDES = [("types-of-land.html", "Types of land"), ("buying-safely.html", "Buying safely"),
           ("taxes-and-fees.html", "Taxes and fees"), ("red-flags.html", "Red flags"),
           ("caring-for-your-land.html", "Caring for your land"), ("templates.html", "Templates"),
@@ -48,6 +48,12 @@ S = {
     "dar": ("Department of Agrarian Reform", "https://www.dar.gov.ph", "DAR"),
     "ra8371": ("Republic Act 8371, Indigenous Peoples' Rights Act, lawphil", "https://lawphil.net/statutes/repacts/ra1997/ra_8371_1997.html", "RA 8371 (IPRA)"),
     "rule74": ("Rules of Court, Rule 74, Section 1 (extrajudicial settlement and publication)", None, "Rules of Court, Rule 74"),
+    "yfc": ("Young Farmers Challenge: competitive grants for 18 to 30 year olds, Department of Agriculture", "https://da.gov.ph/?p=80281", "DA Young Farmers Challenge"),
+    "yfc2025": ("YFC 2025: launch of the Young Farmers Challenge Batch 2025, Department of Agriculture", "https://www.da.gov.ph/yfc-2025-the-future-of-farming-is-young-and-bold/", "DA, YFC 2025"),
+    "kaya": ("Young agripreneurs' access to credit (KAYA and Agri-Negosyo loans), Department of Agriculture", "https://www.da.gov.ph/pinoy-youth-build-agri-enterprises-in-support-of-pbbm-admins-food-security-agenda/", "DA on KAYA loans"),
+    "mc49": ("DA Memorandum Circular 49 (2024), Young Farmers Challenge guidelines (average farmer age)", "https://da.gov.ph/wp-content/uploads/2025/01/mc49_s2024.pdf", "DA MC 49, s. 2024"),
+    "ati4h": ("4-H Club youth program, Agricultural Training Institute", "https://ati2.da.gov.ph/ati-main/content/node/494", "ATI 4-H Club"),
+    "famcode": ("Family Code of the Philippines (Executive Order 209), Article 225 on parents as guardians of a minor's property, lawphil", "https://lawphil.net/executive/execord/eo1987/eo_209_1987.html", "Family Code, Art. 225"),
     "ra6809": ("Republic Act 6809 (age of majority is 18), lawphil", "https://lawphil.net/statutes/repacts/ra1989/ra_6809_1989.html", "RA 6809"),
 }
 
@@ -285,6 +291,15 @@ PAGES.append(page("index.html", "Aking Lupa · A guide to owning land in the Phi
     <p>Land can hold a home, a livelihood, and a family&rsquo;s memories. Understanding how to acquire it responsibly and care for it is part of preparing what we leave to the next generation.</p>
     <a class="text-link" href="/bakit-lupa.html">Why land matters →</a>
   </div>
+</section>
+
+<section class="section youth-cta" aria-labelledby="youth-h">
+  <div>
+    <p class="kicker">Para sa kabataan</p>
+    <h2 id="youth-h">For the youth: your future is the land you tend today</h2>
+    <p>You don't have to wait for "someday" or leave to build a life somewhere else. Start learning the land now, a little at a time: with your family, in your barangay, with programs made for young farmers.</p>
+  </div>
+  <a class="btn" href="/youth.html">For the youth →</a>
 </section>
 
 <section class="section" aria-labelledby="ways-h">
@@ -821,6 +836,69 @@ PAGES.append(page("bakit-lupa.html", "Why land matters (Bakit lupa?)",
 <p>— Ram, founder of Aking Lupa</p>
 <p><a class="btn" href="/who-can-own-land.html">Start with citizenship and ownership</a></p>
 </div>""", current="bakit-lupa.html"))
+
+
+# ===================== YOUTH =====================
+QA_YOUTH = [
+ ("Can a young person own land in the Philippines?", "Yes. A minor can inherit land or receive it as a gift, but parents or a guardian manage it and sign for them. From 18, the age of majority, you can buy, sell and register land in your own name."),
+ ("I don't have money. How can I start?", "Start by learning: help on family land, ask your elders what land the family has, join a 4-H Club or ATI training, and save. From 18 to 30, the Department of Agriculture's Young Farmers Challenge offers competitive start-up grants for agribusiness ideas."),
+ ("Is farming only for older people?", "No. Department of Agriculture documents put the average Filipino farmer in their mid-to-late 50s, and the government is actively looking for young farmers and agripreneurs."),
+]
+PAGES.append(page("youth.html", "For the youth: owning and caring for land in the Philippines",
+"A guide for young Filipinos on starting a life with land: what you can do before and after 18, family land, 4-H and ATI training, the DA Young Farmers Challenge, and bringing digital skills to farming.",
+'<div class="wrap narrow">' + head("For the youth",
+"Para sa kabataan. Many young Filipinos are told that the future is somewhere else, later. Here's another way to see it: your future can be something you live in now, the land you learn about, care for and cultivate, little by little.") +
+quick(QA_YOUTH) + fig("creator.svg", "Two young people filming their vegetable farm with a phone on a tripod") + """
+<h2>Why start young?</h2>
+<ul>
+<li><strong>Time is on your side.</strong> Learning to read land papers, to farm, and to work with family takes years. Starting early means you're ready when the chance comes.</li>
+<li><strong>Family land often goes to the one who shows up.</strong> In many families, relatives abroad or in the city don't want the work, and the land ends up cared for by whoever is interested. That can be you.</li>
+<li><strong>The country needs young farmers.</strong> Department of Agriculture documents put the average age of Filipino farmers at 55 to 59, and warn of a shortage of farmers in the coming years.</li>
+</ul>
+""" + cite("mc49") + """
+<div class="note"><p>Land won't make life easy, and farming is real, hard work that depends on weather and markets. But knowledge, a place to belong and something to pass on are worth building, and you can start small.</p></div>
+
+<h2>What can I do before I turn 18?</h2>
+<ul>
+<li><strong>Learn by doing.</strong> Help on family land. Look after a garden, a few chickens or goats. Small responsibilities teach the most.</li>
+<li><strong>Ask your elders.</strong> What land does the family have? Where are the papers? Who pays the amilyar? Use our <a href="/templates.html">message to relatives</a>.</li>
+<li><strong>Join a 4-H Club.</strong> It's a youth organization run with the Agricultural Training Institute (ATI) of the Department of Agriculture, for students and out-of-school youth.</li>
+<li><strong>Learn the papers.</strong> Read <a href="/types-of-land.html">Types of land</a> and the <a href="/checklist.html">checklist</a> with your parents.</li>
+</ul>
+""" + cite("ati4h") + """
+<p>A minor can own land, for example by inheritance or as a gift, but parents or a guardian manage the property and sign for the child until the child turns 18.</p>
+""" + cite("famcode", "ra6809") + """
+
+<h2>What can I do from 18?</h2>
+<p>At 18 you reach the age of majority: you can sign contracts, buy land, and register a title in your own name. That also means you're responsible for checking everything before you sign.</p>
+""" + cite("ra6809") + """
+<ol class="steps">
+<li><strong>Help settle family land</strong><p>If an elder has passed away, offer to help gather the papers and work with a lawyer to settle the estate. See <a href="/ways-to-get-land.html#inherit">Inheritance</a>.</p></li>
+<li><strong>Start on land you can use</strong><p>Work family land, or lease a small plot with a written agreement. If you'll farm someone else's land, ask the DAR municipal office about tenancy rules first.</p></li>
+<li><strong>Save toward a small lot</strong><p>A modest lot you can afford and check properly is better than a big one with problems. Use <a href="/buying-safely.html">Buying safely</a> and the <a href="/red-flags.html">red flags</a>.</p></li>
+<li><strong>Look for youth programs</strong><p>The Department of Agriculture's <strong>Young Farmers Challenge</strong> is a competitive grant program for Filipinos aged 18 to 30 with agribusiness ideas. Winners can also get access to credit such as the Kapital Access for Young Agripreneurs (KAYA) loan program. Calls open in batches, so watch the DA's announcements.</p>""" + cite("yfc", "yfc2025", "kaya") + """</li>
+</ol>
+<div class="warn"><span class="label">Be careful with "free land" offers</span><p>A free patent on public land is for natural-born Filipinos who have occupied and farmed the land for at least 20 years. Moving onto empty land today doesn't create a claim. See <a href="/ways-to-get-land.html#patent">Free patents</a>.</p></div>
+
+<h2>Bring your skills with you</h2>
+<p>You don't have to give up your phone or your plans to work the land. Young farmers are combining the two:</p>
+<div class="grid">
+<div class="card"><h3>Share the journey</h3><p>Document your farm or homestead on social media. Audiences follow real, slow-living stories.</p></div>
+<div class="card"><h3>Welcome visitors</h3><p>Farm stays, tours and agri-tourism can add income, with the right permits.</p></div>
+<div class="card"><h3>Farm smarter</h3><p>Solar pumps, simple sensors, drone mapping and online selling can save labour and reach buyers directly.</p></div>
+</div>
+<p class="fine">These are possibilities, not promises: none of them guarantees income.</p>
+
+<h2>For parents, Lolo and Lola</h2>
+<p>The best inheritance is knowledge passed on while you're here. Bring the young ones to the land, show them the boundaries and the papers, and talk as a family about the future of the land early. A title kept in a box "until I'm gone" helps no one. See <a href="/caring-for-your-land.html">Caring for your land</a>.</p>
+""" + next_steps(
+"Owning and caring for land can start long before you can buy any: by learning, helping and building skills now.",
+["Questions for your elders about family land", "A notebook: what you're learning, what you'd like to grow", "From 18: valid ID, and savings for a small, well-checked lot"],
+["Your parents, Lolo, Lola and relatives", "4-H Club or the ATI training center in your region", "Your municipal agriculture office", "DA's Young Farmers Challenge (ages 18 to 30)"],
+["What land does our family have, and what's its status?", "What training or youth programs are open in our area?", "Can I start helping on our land this season?"],
+'Ask your family about the land this week. Then read <a href="/ways-to-get-land.html">Ways to acquire land</a>.') +
+sources("mc49", "ati4h", "famcode", "ra6809", "yfc", "yfc2025", "kaya") + "</div>",
+current="youth.html", faq=QA_YOUTH))
 
 # ===================== ABOUT / SOURCES / PRIVACY / 404 =====================
 PAGES.append(page("about.html", "About Aking Lupa",

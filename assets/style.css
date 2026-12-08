@@ -247,3 +247,9 @@ a,button,label{-webkit-tap-highlight-color:transparent}
 .quick dt:first-child{margin-top:0}
 .quick dd{margin:2px 0 0;color:var(--soil-2)}
 @media print{.quick{border:1px solid #999;background:#fff}}
+/* Youth call-to-action on the homepage */
+.youth-cta{background:var(--sand);border-radius:var(--r-lg);padding:var(--s6) var(--s5);display:grid;gap:var(--s4)}
+.youth-cta h2{margin:0 0 var(--s2)}
+.youth-cta p{margin:0;color:var(--soil-2)}
+.youth-cta .kicker{color:var(--brown)}
+@media (min-width:900px){.youth-cta{grid-template-columns:1fr auto;align-items:center;padding:var(--s6)}}
