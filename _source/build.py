@@ -54,6 +54,10 @@ S = {
     "mc49": ("DA Memorandum Circular 49 (2024), Young Farmers Challenge guidelines (average farmer age)", "https://da.gov.ph/wp-content/uploads/2025/01/mc49_s2024.pdf", "DA MC 49, s. 2024"),
     "ati4h": ("4-H Club youth program, Agricultural Training Institute", "https://ati2.da.gov.ph/ati-main/content/node/494", "ATI 4-H Club"),
     "famcode": ("Family Code of the Philippines (Executive Order 209), Article 225 on parents as guardians of a minor's property, lawphil", "https://lawphil.net/executive/execord/eo1987/eo_209_1987.html", "Family Code, Art. 225"),
+    "starlink": ("Starlink internet service now in the Philippines (residential service across the country), The Philippine Star, Feb 2023", "https://philstar.com/headlines/2023/02/23/2246967/elon-musks-starlink-internet-service-now-philippines", "Philstar on Starlink"),
+    "globestar": ("Globe launches Starlink satellite-to-mobile service in the Philippines, Globe Telecom, June 2026", "https://www.globe.com.ph/about-us/newsroom/corporate/globe-launches-starlink-satellite-to-mobile-in-ph", "Globe Starlink"),
+    "fmr": ("Farm-to-market road network: about 131,000 km needed, about 70,000 km built, Department of Agriculture", "https://www.da.gov.ph/gallery/inspection-of-fmr-projects-in-davao-region-october-24-2025/", "DA on farm-to-market roads"),
+    "nwrb": ("Water Code: NWRB water permit procedures (permit needed to appropriate water, incl. groundwater), NWRB", "https://doe.gov.ph/sites/default/files/pdf/e_ipo/2_nwrb_presentation.pdf", "NWRB water permits"),
     "ra6809": ("Republic Act 6809 (age of majority is 18), lawphil", "https://lawphil.net/statutes/repacts/ra1989/ra_6809_1989.html", "RA 6809"),
 }
 
@@ -297,7 +301,7 @@ PAGES.append(page("index.html", "Aking Lupa · A guide to owning land in the Phi
   <div>
     <p class="kicker">Para sa kabataan</p>
     <h2 id="youth-h">For the youth: your future is the land you tend today</h2>
-    <p>You don't have to wait for "someday" or leave to build a life somewhere else. Start learning the land now, a little at a time: with your family, in your barangay, with programs made for young farmers.</p>
+    <p>You don't have to wait for "someday" or leave to build a life somewhere else. With solar power, pumped water and Starlink, you can have both the tech and the agri: work and save for a few years, get a small lot, build in stages, then move there.</p>
   </div>
   <a class="btn" href="/youth.html">For the youth →</a>
 </section>
@@ -842,6 +846,7 @@ PAGES.append(page("bakit-lupa.html", "Why land matters (Bakit lupa?)",
 QA_YOUTH = [
  ("Can a young person own land in the Philippines?", "Yes. A minor can inherit land or receive it as a gift, but parents or a guardian manage it and sign for them. From 18, the age of majority, you can buy, sell and register land in your own name."),
  ("I don't have money. How can I start?", "Start by learning: help on family land, ask your elders what land the family has, join a 4-H Club or ATI training, and save. From 18 to 30, the Department of Agriculture's Young Farmers Challenge offers competitive start-up grants for agribusiness ideas."),
+ ("Isn't living on a farm too hard?", "It's still work, but it's different now. Solar power, pumped water, Starlink internet and new farm-to-market roads mean you can live on your land and stay connected, even keep an online job while the farm grows."),
  ("Is farming only for older people?", "No. Department of Agriculture documents put the average Filipino farmer in their mid-to-late 50s, and the government is actively looking for young farmers and agripreneurs."),
 ]
 PAGES.append(page("youth.html", "For the youth: owning and caring for land in the Philippines",
@@ -856,7 +861,26 @@ quick(QA_YOUTH) + fig("creator.svg", "Two young people filming their vegetable f
 <li><strong>The country needs young farmers.</strong> Department of Agriculture documents put the average age of Filipino farmers at 55 to 59, and warn of a shortage of farmers in the coming years.</li>
 </ul>
 """ + cite("mc49") + """
-<div class="note"><p>Land won't make life easy, and farming is real, hard work that depends on weather and markets. But knowledge, a place to belong and something to pass on are worth building, and you can start small.</p></div>
+
+<h2>"Isn't it too hard?" Yes, it's work. But it's different now.</h2>
+<p>Our Lolos and Lolas farmed without electricity, without easy water, and cut off from the rest of the world. Much of what made rural life so hard has changed:</p>
+<div class="grid">
+<div class="card"><h3>Power from the sun</h3><p>Solar panels and batteries are now widely sold in the Philippines. A small system can run lights, a fridge, a pump and your laptop, even far from the power lines.</p></div>
+<div class="card"><h3>Water you can pump</h3><p>Many places have springs or groundwater. A solar pump can fill a tank for your house and garden. A well needs a water permit from the National Water Resources Board (NWRB), and you should have the water tested.</p>""" + cite("nwrb", "pd1067").replace('class="cite"', 'class="cite" style="margin:0"') + """</div>
+<div class="card"><h3>Internet anywhere</h3><p>Starlink satellite internet reaches across the Philippines, including places far from cell towers. Since 2026, Globe also offers Starlink signal straight to phones.</p>""" + cite("starlink", "globestar").replace('class="cite"', 'class="cite" style="margin:0"') + """</div>
+<div class="card"><h3>Roads to market</h3><p>The government keeps building farm-to-market roads. The DA counts about 70,000 km built of the roughly 131,000 km needed, so check the road to any lot you consider.</p>""" + cite("fmr").replace('class="cite"', 'class="cite" style="margin:0"') + """</div>
+</div>
+<p>Put together, that means you can live on the land and stay connected: keep an online job or business, sell your harvest directly, and share the life you're building, all from the farm. You can have both the tech and the agri.</p>
+<div class="note"><p>It still takes work, money to start and patience, and you'll need to plan for typhoons and dry months. But it's not the isolated, back-breaking life it once was. It doesn't have to be scary.</p></div>
+
+<h2>A plan that isn't scary</h2>
+<ol class="steps">
+<li><strong>Work for a few years and save</strong><p>Keep your job, in the city or abroad. Put part of every paycheck toward your land.</p></li>
+<li><strong>Learn while you save</strong><p>Spend weekends and vacations on family land, take an ATI or 4-H training, and learn the papers on this site.</p></li>
+<li><strong>Buy a small lot, carefully</strong><p>Check the title, the boundaries and the road. Use the <a href="/checklist.html">checklist</a> and <a href="/buying-safely.html">Buying safely</a>.</p></li>
+<li><strong>Build in stages</strong><p>Water first, then solar, a simple house, internet, and a garden. Plant fruit trees early, because they take years.</p></li>
+<li><strong>Move when you're ready</strong><p>Keep your online income while the farm grows. Your future isn't somewhere else anymore; you're living in it.</p></li>
+</ol>
 
 <h2>What can I do before I turn 18?</h2>
 <ul>
